@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一个小小的选择</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fff5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    h1 { color: #d6336c; font-size: 24px; margin-bottom: 36px; }
+    .btns { display: flex; gap: 20px; }
+    button {
+      padding: 12px 28px;
+      font-size: 18px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    #yesBtn { background: #ff4d79; color: #fff; }
+    #noBtn  { background: #e9ecef; color: #495057; }
+    #result { margin-top: 28px; font-size: 20px; color: #333; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1 id="title">你愿意接受这个邀请吗？</h1>
+  <div class="btns">
+    <button id="yesBtn">愿意</button>
+    <button id="noBtn">不愿意</button>
+  </div>
+  <div id="result"></div>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const result = document.getElementById('result');
+    let noCount = 0;
+
+    yesBtn.onclick = () => {
+      result.textContent = '太好了！已经收到你的答案啦 😊';
+      noBtn.style.display = 'none';
+    };
+
+    noBtn.onclick = () => {
+      noCount++;
+      // 点一次“不愿意”，让“愿意”按钮变大一点，“不愿意”变小
+      yesBtn.style.transform = `scale(${1 + noCount * 0.15})`;
+      noBtn.style.transform = `scale(${Math.max(0.5, 1 - noCount * 0.12)})`;
+      result.textContent = '再考虑一下嘛？';
+    };
+  </script>
+</body>
+</html>
