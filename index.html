@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>一个小小的选择</title>
+  <title>一个小小的邀请</title>
   <style>
     body {
       margin: 0;
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -15,49 +15,164 @@
       background: #fff5f7;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       text-align: center;
-      padding: 20px;
+      padding: 24px;
+      box-sizing: border-box;
+      transition: background 0.5s ease;
+    }
+    body.sad {
+      background: #eef1f5;
+    }
+    body.happy {
+      background: #fff0f5;
+    }
+    .card {
+      background: #ffffff;
+      padding: 36px 28px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      max-width: 360px;
+      width: 100%;
       box-sizing: border-box;
     }
-    h1 { color: #d6336c; font-size: 24px; margin-bottom: 36px; }
-    .btns { display: flex; gap: 20px; }
+    .emoji {
+      font-size: 64px;
+      margin-bottom: 16px;
+      line-height: 1;
+      transition: transform 0.3s ease;
+    }
+    h1 {
+      color: #d6336c;
+      font-size: 22px;
+      margin: 0 0 12px;
+      transition: color 0.3s ease;
+    }
+    body.sad h1 {
+      color: #495057;
+    }
+    p.sub {
+      color: #6c757d;
+      font-size: 15px;
+      margin: 0 0 28px;
+      min-height: 22px;
+    }
+    .btns {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
     button {
-      padding: 12px 28px;
-      font-size: 18px;
+      padding: 12px 26px;
+      font-size: 16px;
       border: none;
       border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.2s ease;
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
-    #yesBtn { background: #ff4d79; color: #fff; }
-    #noBtn  { background: #e9ecef; color: #495057; }
-    #result { margin-top: 28px; font-size: 20px; color: #333; font-weight: bold; }
+    button:active {
+      transform: scale(0.95);
+    }
+    #yesBtn {
+      background: #ff4d79;
+      color: #fff;
+    }
+    #noBtn {
+      background: #e9ecef;
+      color: #495057;
+    }
+    #backBtn {
+      background: #ff4d79;
+      color: #fff;
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <h1 id="title">你愿意接受这个邀请吗？</h1>
-  <div class="btns">
-    <button id="yesBtn">愿意</button>
-    <button id="noBtn">不愿意</button>
+  <div class="card">
+    <div class="emoji" id="emoji">🙂</div>
+    <h1 id="title">这周日有空吗？</h1>
+    <p class="sub" id="sub">想约你一起出来坐坐</p>
+    <div class="btns" id="btnGroup">
+      <button id="yesBtn">有空</button>
+      <button id="noBtn">没空</button>
+      <button id="backBtn">重新选一次</button>
+    </div>
   </div>
-  <div id="result"></div>
 
   <script>
+    const emoji = document.getElementById('emoji');
+    const title = document.getElementById('title');
+    const sub = document.getElementById('sub');
     const yesBtn = document.getElementById('yesBtn');
     const noBtn = document.getElementById('noBtn');
-    const result = document.getElementById('result');
-    let noCount = 0;
+    const backBtn = document.getElementById('backBtn');
 
+    // 点“没空”后逐级弹出的伤心确认步骤
+    const sadSteps = [
+      {
+        emoji: '🥺',
+        title: '真的没空嘛？',
+        sub: '哪怕一小会儿也不行吗…',
+        yesText: '其实挤得出时间',
+        noText: '确实没空'
+      },
+      {
+        emoji: '😢',
+        title: '呜呜，有点难过…',
+        sub: '我再确认最后一次，真的不能来吗？',
+        yesText: '好啦陪你去',
+        noText: '真的去不了'
+      }
+    ];
+
+    let step = 0;
+
+    // 点“有空” / 同意
     yesBtn.onclick = () => {
-      result.textContent = '太好了！已经收到你的答案啦 😊';
+      document.body.className = 'happy';
+      emoji.textContent = '🥰';
+      title.textContent = '太好了！那就这么说定啦！';
+      sub.textContent = '周日见，期待和你见面 😊';
+      yesBtn.style.display = 'none';
       noBtn.style.display = 'none';
+      backBtn.style.display = 'none';
     };
 
+    // 点“没空” -> 弹出伤心画面并进一步确认 -> 最后放弃
     noBtn.onclick = () => {
-      noCount++;
-      // 点一次“不愿意”，让“愿意”按钮变大一点，“不愿意”变小
-      yesBtn.style.transform = `scale(${1 + noCount * 0.15})`;
-      noBtn.style.transform = `scale(${Math.max(0.5, 1 - noCount * 0.12)})`;
-      result.textContent = '再考虑一下嘛？';
+      document.body.className = 'sad';
+
+      if (step < sadSteps.length) {
+        const current = sadSteps[step];
+        emoji.textContent = current.emoji;
+        title.textContent = current.title;
+        sub.textContent = current.sub;
+        yesBtn.textContent = current.yesText;
+        noBtn.textContent = current.noText;
+        step++;
+      } else {
+        // 最后放弃
+        emoji.textContent = '😔';
+        title.textContent = '好吧，那这次就先算了';
+        sub.textContent = '没关系，你先忙自己的，下次有机会再约你';
+        yesBtn.style.display = 'none';
+        noBtn.style.display = 'none';
+        backBtn.style.display = 'inline-block';
+      }
+    };
+
+    // 如果对方在“好吧”界面想反悔，可以点重新选
+    backBtn.onclick = () => {
+      step = 0;
+      document.body.className = '';
+      emoji.textContent = '🙂';
+      title.textContent = '这周日有空吗？';
+      sub.textContent = '想约你一起出来坐坐';
+      yesBtn.textContent = '有空';
+      noBtn.textContent = '没空';
+      yesBtn.style.display = 'inline-block';
+      noBtn.style.display = 'inline-block';
+      backBtn.style.display = 'none';
     };
   </script>
 </body>
